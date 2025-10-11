@@ -7,16 +7,21 @@ from models import ToDo,User
 from passlib.context import CryptContext
 from jwt_token import create_token,verify_token
 from config import settings
+from scheduler import start_schedule
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
     await init_db()
+    start_schedule()
     yield
     await engine.dispose()
 
 
 app = FastAPI(lifespan=lifespan)
 pwd_context = CryptContext(schemes=["bcrypt"],deprecated="auto")
+
+
+
 
 
 def hash_password(passwd:str) -> str:
@@ -52,7 +57,37 @@ async def create_todo(todo:ToDo,request:Request,session:AsyncSession = Depends(g
     session.add(todo)
     await session.commit()
     await session.refresh(todo)
-    return todo
+    return {"msg":"Creating ToDo successfully "}
+
+
+
+
+
+@app.delete('/delete-todo')
+async def delete_todo(todo:ToDo,request:Request,session:AsyncSession = Depends(get_session)):
+    token = request.cookies.get("access_token")
+    if not token:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    user_id = verify_token(token)
+    if todo.user_id != user_id:
+        raise HTTPException(status_code=403, detail="You are not allowed to delete this ToDo")
+    result_todo = await session.exec(select(ToDo).where(ToDo.id == todo.id))
+    if not result_todo:
+        raise HTTPException(status_code=404, detail="ToDo is not founded")
+    existing_todo = result_todo.first()
+    await session.delete(existing_todo)
+    await session.commit()
+
+    return {"msg:Deleting ToDo successfully"}
+
+
+
+
+
+
+
+
+
 
 @app.post('/register')
 async def register(user:User,session:AsyncSession = Depends(get_session)):

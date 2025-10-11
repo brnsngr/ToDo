@@ -7,7 +7,7 @@ A simple ToDo application built with FastAPI, SQLModel, and JWT authentication.
 ## Features
 
 - User registration and login (JWT-based)
-
+- Deadline and emergency system
 - ToDo CRUD operations
 
 - SQLİTE database
@@ -31,7 +31,7 @@ A simple ToDo application built with FastAPI, SQLModel, and JWT authentication.
 - PyJWT
 
 - uvicorn
-
+- APScheduler
 ## Installation
 
 1. ### Clone the repository:

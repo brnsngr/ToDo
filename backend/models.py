@@ -1,6 +1,8 @@
-from pydantic import field_validator
+import datetime
 
+from pydantic import field_validator
 from  sqlmodel import SQLModel,Field
+from datetime import date
 
 class ToDo(SQLModel,table=True):
     id:int = Field(primary_key=True)
@@ -8,6 +10,8 @@ class ToDo(SQLModel,table=True):
     title:str
     desc:str | None = Field(default=None)
     emergency:int = Field(ge=1,le=5)
+    deadline:date | None = None
+
 
 
 class User(SQLModel,table=True):

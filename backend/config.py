@@ -1,9 +1,11 @@
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    DEBUG: bool = True
-    DATABASE_URL: str = "sqlite+aiosqlite:///./test.db"
-    SECRET_KEY: str = "supersecretkey"
+    DEBUG: bool
+    DATABASE_URL: str
+    SECRET_KEY: str
+    ALGORITHM:str
+
 
     class Config:
         env_file = ".env"  # .env dosyasından oku
