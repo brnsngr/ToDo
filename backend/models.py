@@ -1,11 +1,11 @@
 import datetime
-
+from typing import Optional
 from pydantic import field_validator
 from  sqlmodel import SQLModel,Field
 from datetime import date
 
 class ToDo(SQLModel,table=True):
-    id:int = Field(primary_key=True)
+    id:Optional[int] = Field(primary_key=True)
     user_id:int
     title:str
     desc:str | None = Field(default=None)
@@ -15,7 +15,7 @@ class ToDo(SQLModel,table=True):
 
 
 class User(SQLModel,table=True):
-    id:int = Field(primary_key=True)
+    id:Optional[int] = Field(primary_key=True)
     username:str = Field(index=True,unique=True)
     password:str
 

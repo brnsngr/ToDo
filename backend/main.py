@@ -8,6 +8,7 @@ from passlib.context import CryptContext
 from jwt_token import create_token,verify_token
 from config import settings
 from scheduler import start_schedule
+from datetime import datetime,date
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
@@ -52,6 +53,11 @@ async def create_todo(todo:ToDo,request:Request,session:AsyncSession = Depends(g
     token = request.cookies.get("access_token")
     if not token:
         raise HTTPException(status_code=401, detail="Not authenticated")
+    if isinstance(todo.deadline,str):
+        try:
+            todo.deadline = datetime.strptime(todo.deadline,"%Y-%m-%d").date()
+        except ValueError:
+            raise HTTPException(status_code=400,detail="Invalid date format.Use YYYY-MM-DD")
     user_id = verify_token(token)
     todo.user_id = user_id
     session.add(todo)
@@ -90,7 +96,7 @@ async def delete_todo(todo:ToDo,request:Request,session:AsyncSession = Depends(g
 
 
 @app.post('/register')
-async def register(user:User,session:AsyncSession = Depends(get_session)):
+async def register(user:User,response:Response,session:AsyncSession = Depends(get_session)):
     result_user = await session.exec(select(User).where(User.username == user.username))
     existing_user = result_user.first()
     if existing_user:
@@ -103,6 +109,14 @@ async def register(user:User,session:AsyncSession = Depends(get_session)):
     session.add(user)
     await session.commit()
     await session.refresh(user)
+    token = create_token({"id":user.id})
+    response.set_cookie(
+        key="access_token",
+        value=token,
+        httponly=True,
+        secure=not settings.DEBUG,
+        samesite="strict"
+    )
     return {"msg": "User registered successfully"}
 
 
